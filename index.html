@@ -7,161 +7,148 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Voter Information System</title>
 <style>
-:root{--navy:#123b66;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--muted:#617184}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#182534}
-header{background:var(--navy);color:#fff;padding:18px 16px}header h1{font-size:21px;margin:0}header p{margin:5px 0 0;font-size:12px;opacity:.85}
-main{max-width:900px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1836530a}
-h2{font-size:17px;margin:0 0 12px}.muted,.hint{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:110px}
-button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer}button.secondary{background:#e8eef5;color:#193b5b}button.danger{background:#a92c35}button:disabled{opacity:.5}
-input,textarea{width:100%;padding:11px;border:1px solid #cbd6e1;border-radius:9px;font:inherit;background:#fff;margin:5px 0 11px}label{font-size:13px;font-weight:650;display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.hidden{display:none!important}
-.status{padding:10px;border-radius:9px;background:#eef5fb;color:#21496e;font-size:13px;white-space:pre-wrap}
-.result{padding:12px;border:1px solid var(--line);border-radius:10px;margin:9px 0}.result strong{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
-small{color:var(--muted)}.record-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:13px}.record-grid span{color:var(--muted)}
-@media(max-width:560px){.grid,.record-grid{grid-template-columns:1fr}.card{padding:13px}header{padding:16px}}
+:root{--navy:#123b66;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--muted:#607184;--green:#16824b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182534;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px}header h1{font-size:21px;margin:0}header p{font-size:12px;margin:5px 0 0;opacity:.86}
+main{max-width:980px;margin:auto;padding:12px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #1836530a}
+h2{font-size:17px;margin:0 0 12px}.muted,.hint{color:var(--muted);font-size:13px}.hidden{display:none!important}
+label{font-size:13px;font-weight:650;display:block;margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:9px;font:inherit;background:white;margin:0 0 10px}
+button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 13px;font-size:14px;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eef5;color:#193b5b}button.green{background:var(--green)}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{background:#eef5fb;border-radius:9px;padding:10px;font-size:13px;white-space:pre-wrap;color:#21496e}
+.result{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fff}
+.result h3{font-size:16px;margin:0 0 9px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:13px}
+.field{overflow-wrap:anywhere}.field b{color:var(--muted);font-weight:600}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:110px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){.grid,.fields{grid-template-columns:1fr}.card{padding:12px}header{padding:16px}}
+@media print{
+ body{background:white;color:#000}header,.no-print,#lock,.upload-card,.search-card,.actions,.topline .no-print{display:none!important}
+ main{max-width:none;padding:0}.card{border:0;box-shadow:none;margin:0;padding:0}
+ .result{break-inside:avoid;border:1px solid #aaa;margin:0 0 10px;padding:10px}
+ .result h3{font-size:15px}.fields{grid-template-columns:1fr 1fr}
+ body.print-one .result:not(.print-target){display:none!important}
+}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
 </head>
 <body>
-<header><h1>Voter Information System</h1><p>ব্যক্তিগত ব্যবহার • অফলাইন প্রস্তুত • তথ্য এই ডিভাইসেই থাকে</p></header>
+<header><h1>Voter Information System</h1><p>JSON আপলোড • দ্রুত অনুসন্ধান • PDF ও কপি • অফলাইন</p></header>
 <main>
 <section id="lock" class="card">
-<h2 id="lockTitle">অ্যাপ পাসওয়ার্ড</h2>
-<p class="muted" id="lockHelp">প্রথমবার ব্যবহারে একটি শক্তিশালী পাসওয়ার্ড তৈরি করুন। এটি ভুলে গেলে সংরক্ষিত তথ্য পুনরুদ্ধার করা যাবে না।</p>
-<label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর">
-<button id="unlockBtn">চালু করুন</button><p id="lockMsg" class="hint"></p>
+<h2>পাসওয়ার্ড</h2>
+<p class="muted" id="lockHelp">প্রথমবার কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড তৈরি করুন। পরেরবার একই পাসওয়ার্ড দিয়ে খুলবেন।</p>
+<label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর">
+<button id="unlockBtn">অ্যাপ চালু করুন</button><p id="lockMsg" class="hint"></p>
 </section>
+
 <div id="app" class="hidden">
+<section class="card upload-card">
+<h2>১. JSON ফাইল আপলোড</h2>
+<p class="muted">আপনার voters_result.json ফাইল নির্বাচন করুন। তথ্য এই Chrome-এর ফোনে এনক্রিপ্ট করে রাখা হবে; সার্ভারে পাঠানো হবে না।</p>
+<input id="jsonFile" type="file" accept=".json,application/json">
+<div class="row"><button id="importJson">JSON আপলোড ও সংরক্ষণ</button><button class="secondary" id="backupJson">এনক্রিপ্টেড ব্যাকআপ</button></div>
+<p id="importStatus" class="status">এখনো কোনো JSON আপলোড করা হয়নি।</p>
+</section>
+
+<section class="card search-card">
+<h2>২. ভোটার তথ্য সার্চ</h2>
+<label for="searchField">কোন তথ্য দিয়ে সার্চ করবেন</label>
+<select id="searchField">
+<option value="all">সব তথ্যের মধ্যে খুঁজুন</option>
+<option value="voter_no">ভোটার নম্বর</option>
+<option value="name">নাম</option>
+<option value="father_name">পিতার নাম</option>
+<option value="mother_name">মাতার নাম</option>
+<option value="birth_date">জন্ম তারিখ</option>
+<option value="address">ঠিকানা</option>
+<option value="ward_no">ওয়ার্ড নম্বর</option>
+<option value="upazila">উপজেলা</option>
+<option value="postcode">পোস্টকোড</option>
+</select>
+<input id="query" placeholder="নাম / ভোটার নম্বর / ঠিকানা লিখুন..." autocomplete="off">
+<div class="row"><button id="searchBtn">সার্চ করুন</button><button class="secondary" id="clearBtn">মুছুন</button></div>
+</section>
+
 <section class="card">
-<div class="tabs">
-<button data-tab="search">তথ্য অনুসন্ধান</button><button class="secondary" data-tab="import">PDF ইমপোর্ট</button><button class="secondary" data-tab="backup">ব্যাকআপ</button>
-</div>
+<div class="topline"><div><h2>৩. সার্চ ফলাফল</h2><p id="resultCount" class="hint">প্রথমে JSON আপলোড করুন।</p></div>
+<div class="row no-print" style="flex:0 1 390px"><button class="green" id="copyAll">সব ফলাফল কপি</button><button id="pdfAll">সব ফলাফল PDF</button></div></div>
+<div id="results"></div>
 </section>
-<section id="searchTab" class="card">
-<h2>ভোটার তথ্য অনুসন্ধান</h2>
-<div class="grid">
-<div><label>ভোটার নম্বর</label><input id="qVoter" placeholder="নম্বর"></div>
-<div><label>নাম</label><input id="qName" placeholder="নাম"></div>
-<div><label>পিতার নাম</label><input id="qFather" placeholder="পিতার নাম"></div>
-<div><label>মাতার নাম</label><input id="qMother" placeholder="মাতার নাম"></div>
-<div class="full"><label>ঠিকানা</label><input id="qAddress" placeholder="ঠিকানা"></div>
-</div>
-<div class="actions"><button id="searchBtn">অনুসন্ধান</button><button class="secondary" id="clearSearch">মুছুন</button></div>
-<p class="hint" id="count"></p><div id="results"></div>
-</section>
-<section id="importTab" class="card hidden">
-<h2>PDF আপলোড ও তথ্য যাচাই</h2>
-<p class="muted">টেক্সট PDF থেকে লেখা অফলাইনে বের করা যাবে। স্ক্যান করা ছবির PDF-এর OCR এই সংস্করণে নেই। শনাক্ত করা তথ্য যাচাই না করে ডেটাবেজে যোগ হবে না।</p>
-<label>PDF ফাইল নির্বাচন</label><input type="file" id="pdfFile" accept="application/pdf">
-<label>পৃষ্ঠা সীমা (বড় ফাইল হলে ছোট পরিসর দিয়ে শুরু করুন)</label><div class="grid"><input type="number" id="startPage" min="1" value="1" placeholder="শুরু"><input type="number" id="endPage" min="1" value="3" placeholder="শেষ"></div>
-<div class="actions"><button id="readPdf">PDF পড়ুন</button><button class="secondary" id="cancelRead">বাতিল</button></div>
-<div id="progress" class="status hidden"></div>
-<div id="reviewArea" class="hidden">
-<h2 style="margin-top:16px">যাচাই ও সংশোধন</h2>
-<p class="hint">নিচের ফর্মে তথ্য ঠিক করে তারপর সংরক্ষণ করুন। PDF-এর বিন্যাসভেদে স্বয়ংক্রিয় শনাক্তকরণ ভুল হতে পারে।</p>
-<label>ভোটার নম্বর</label><input id="rVoter">
-<label>নাম</label><input id="rName">
-<label>পিতার নাম</label><input id="rFather">
-<label>মাতার নাম</label><input id="rMother">
-<label>ঠিকানা</label><textarea id="rAddress" rows="2"></textarea>
-<label>উৎস PDF / পৃষ্ঠা</label><input id="rSource">
-<label>শনাক্ত করা মূল লেখা</label><textarea id="rawText" rows="5"></textarea>
-<div class="actions"><button id="saveRecord">যাচাই করে সংরক্ষণ</button><button class="secondary" id="resetReview">ফর্ম খালি করুন</button></div>
-</div>
-</section>
-<section id="backupTab" class="card hidden">
-<h2>ব্যাকআপ ও নিরাপত্তা</h2>
-<p class="muted">ব্যাকআপ ফাইলটি পাসওয়ার্ড দিয়ে এনক্রিপ্ট করা হবে। নিরাপদ স্থানে রাখুন। GitHub-এ PDF, ব্যাকআপ বা ভোটার তথ্য আপলোড করবেন না।</p>
-<div class="actions"><button id="exportBackup">এনক্রিপ্টেড ব্যাকআপ ডাউনলোড</button><button class="secondary" id="importBackup">ব্যাকআপ পুনরুদ্ধার</button></div>
-<input type="file" id="backupFile" accept=".visbackup,application/json" class="hidden">
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<button class="danger" id="deleteAll">এই ডিভাইসের সব রেকর্ড মুছুন</button>
-<p class="hint">অ্যাপের পাসওয়ার্ড বদলাতে চাইলে আগে ব্যাকআপ নিয়ে নতুন করে সেটআপ করুন।</p>
+<section class="card no-print">
+<button class="secondary" id="lockBtn">লক করুন</button>
+<button class="secondary" id="clearDataBtn">এই ডিভাইসের ডেটা মুছুন</button>
+<p class="hint">নিয়মিত এনক্রিপ্টেড ব্যাকআপ রাখুন। Chrome-এর Site Data মুছে ফেললে ডেটা হারাতে পারে।</p>
 </section>
 </div>
 </main>
 <script>
-(()=> {
+'use strict';
 const $=id=>document.getElementById(id);
-const DB='vis_private_db', STORE='records', META='vis_meta_v1';
-let db, key, records=[], cancel=false, currentPdfName='';
-let pdfWorkerBlobUrl=null;
-if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-function openDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function tx(mode,fn){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,mode),s=t.objectStore(STORE);let r=fn(s);t.oncomplete=()=>resolve(r?.result);t.onerror=()=>reject(t.error)})}
-const enc=new TextEncoder(), dec=new TextDecoder();
-async function derive(pass,salt){let material=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function seal(obj,k){let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj)));return {iv:b64(iv),data:b64(data)}}
-async function unseal(blob,k){let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},k,unb64(blob.data));return JSON.parse(dec.decode(data))}
-function meta(){return JSON.parse(localStorage.getItem(META)||'null')}
-async function loadRecords(){let all=await tx('readonly',s=>s.getAll());records=[];for(let x of all){try{records.push({...await unseal(x.blob,key),id:x.id})}catch(e){}}}
-async function saveEncrypted(record){let blob=await seal(record,key);await tx('readwrite',s=>s.add({blob}))}
-function norm(s){return String(s||'').toLocaleLowerCase('bn').replace(/\s+/g,' ').trim()}
-function showTab(name){['search','import','backup'].forEach(n=>{$(n+'Tab').classList.toggle('hidden',n!==name);document.querySelector(`[data-tab="${n}"]`).className=n===name?'':'secondary'})}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$('unlockBtn').onclick=async()=>{
- const pass=$('password').value;if(pass.length<8){$('lockMsg').textContent='কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
- try{db=await openDB();let m=meta();
- if(!m){let salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pass,salt);let verifier=await seal({check:'VoterInfoSystem'},key);localStorage.setItem(META,JSON.stringify({salt:b64(salt),verifier}));}
- else{key=await derive(pass,unb64(m.salt));let v=await unseal(m.verifier,key);if(v.check!=='VoterInfoSystem')throw Error('wrong')}
- await loadRecords();$('lock').classList.add('hidden');$('app').classList.remove('hidden');$('count').textContent='মোট সংরক্ষিত রেকর্ড: '+records.length;
- }catch(e){$('lockMsg').textContent='পাসওয়ার্ড ভুল অথবা ডেটা পড়া যাচ্ছে না।';key=null}
-};
-function fillReview(o){$('rVoter').value=o.voter||'';$('rName').value=o.name||'';$('rFather').value=o.father||'';$('rMother').value=o.mother||'';$('rAddress').value=o.address||'';$('rSource').value=o.source||'';$('rawText').value=o.raw||'';$('reviewArea').classList.remove('hidden')}
-function extract(text){
- const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const find=(patterns)=>{for(let line of lines){for(let p of patterns){let m=line.match(p);if(m)return (m[1]||'').trim()}}return ''};
- return {
- voter:find([/(?:ভোটার\s*(?:নং|নম্বর)|Voter\s*(?:No\.?|Number)|NID)\s*[:：-]?\s*([০-৯0-9-]+)/i]),
- name:find([/(?:নাম|Name)\s*[:：-]\s*(.+)/i]),
- father:find([/(?:পিতার\s*নাম|Father(?:'s)?\s*Name)\s*[:：-]\s*(.+)/i]),
- mother:find([/(?:মাতার\s*নাম|Mother(?:'s)?\s*Name)\s*[:：-]\s*(.+)/i]),
- address:find([/(?:ঠিকানা|Address)\s*[:：-]\s*(.+)/i])
- };
+const DB='voter_json_search_db', STORE='records', META='voter_json_meta_v1';
+const enc=new TextEncoder(),dec=new TextDecoder();
+let db=null,key=null,records=[],hits=[];
+const FIELDS=[
+ ['serial_no','ক্রমিক নম্বর'],['voter_no','ভোটার নম্বর'],['name','নাম'],
+ ['father_name','পিতার নাম'],['mother_name','মাতার নাম'],['occupation','পেশা'],
+ ['birth_date','জন্ম তারিখ'],['gender','লিঙ্গ'],['ward_no','ওয়ার্ড নম্বর'],
+ ['postcode','পোস্টকোড'],['post_office','ডাকঘর'],['address','ঠিকানা'],
+ ['area_code','এলাকা কোড'],['upazila','উপজেলা'],['file','ফাইল']
+];
+function openDB(){return new Promise((resolve,reject)=>{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>{let d=q.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function allRows(){return request(db.transaction(STORE,'readonly').objectStore(STORE).getAll())}
+function clearRows(){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).clear();t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+function addRows(rows){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite'),s=t.objectStore(STORE);rows.forEach(x=>s.add(x));t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){let m=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encrypt(obj){let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));return {iv:b64(iv),data:b64(data)}}
+async function decrypt(blob){let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},key,unb64(blob.data));return JSON.parse(dec.decode(data))}
+async function loadRecords(){let rows=await allRows();records=[];for(let row of rows){try{records.push({...await decrypt(row.blob),_id:row.id})}catch(e){throw Error('সংরক্ষিত ডেটা খোলা যাচ্ছে না। পাসওয়ার্ড বা ডেটা যাচাই করুন।')}}}
+function norm(v){return String(v??'').toLocaleLowerCase('bn').normalize('NFKC').replace(/\s+/g,' ').trim()}
+function displayValue(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v);return String(v)}
+function recordText(r){return FIELDS.map(([k,label])=>label+': '+displayValue(r[k])).join('\n')}
+function safeText(el,text){el.textContent=text}
+function render(){let box=$('results');box.replaceChildren();$('resultCount').textContent=`মোট ডেটা: ${records.length.toLocaleString('bn-BD')} • পাওয়া গেছে: ${hits.length.toLocaleString('bn-BD')}`;
+ hits.forEach((r,i)=>{let card=document.createElement('article');card.className='result';card.dataset.index=i;
+ let h=document.createElement('h3');h.textContent=(r.name||'নাম নেই')+' — '+(r.voter_no||'ভোটার নম্বর নেই');card.append(h);
+ let grid=document.createElement('div');grid.className='fields';
+ FIELDS.forEach(([k,label])=>{if(r[k]===undefined||r[k]===null||r[k]==='')return;let d=document.createElement('div');d.className='field';let b=document.createElement('b');b.textContent=label+': ';d.append(b,document.createTextNode(displayValue(r[k])));grid.append(d)});
+ card.append(grid);
+ let actions=document.createElement('div');actions.className='actions no-print';
+ let copy=document.createElement('button');copy.className='secondary';copy.textContent='এই তথ্য কপি';copy.onclick=()=>copyText(recordText(r));
+ let pdf=document.createElement('button');pdf.textContent='এই তথ্য PDF';pdf.onclick=()=>printOne(card);
+ actions.append(copy,pdf);card.append(actions);box.append(card);
+ });
 }
-$('readPdf').onclick=async()=>{
- let f=$('pdfFile').files[0];if(!f){alert('একটি PDF নির্বাচন করুন।');return}if(!window.pdfjsLib){alert('PDF লাইব্রেরি পাওয়া যাচ্ছে না। প্রথমবার অ্যাপটি ইন্টারনেটসহ খুলে অফলাইন প্রস্তুতি সম্পন্ন করুন।');return}
- cancel=false;currentPdfName=f.name;$('progress').classList.remove('hidden');$('progress').textContent='PDF পড়া হচ্ছে…';$('reviewArea').classList.add('hidden');
- try{
- if(!pdfWorkerBlobUrl){let workerResponse=await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');if(!workerResponse.ok)throw Error('PDF worker ক্যাশে নেই। একবার ইন্টারনেটসহ অ্যাপ খুলুন।');pdfWorkerBlobUrl=URL.createObjectURL(new Blob([await workerResponse.blob()],{type:'text/javascript'}));pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerBlobUrl;}
- let bytes=await f.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:bytes}).promise;
- let start=Math.max(1,Number($('startPage').value)||1),end=Math.min(pdf.numPages,Number($('endPage').value)||pdf.numPages);if(end<start)throw Error('পৃষ্ঠা সীমা সঠিক নয়');
- let full='';
- for(let p=start;p<=end;p++){if(cancel)break;$('progress').textContent=`পৃষ্ঠা ${p}/${end} পড়া হচ্ছে…`;let page=await pdf.getPage(p);let content=await page.getTextContent();let txt=content.items.map(x=>x.str).join(' '); 
- if(txt.trim().length<20){$('progress').textContent=`পৃষ্ঠা ${p}: পাঠযোগ্য টেক্সট পাওয়া যায়নি (সম্ভবত স্ক্যান ছবি)।`; }
- full+=`\n--- পৃষ্ঠা ${p} ---\n`+txt;
- }
- if(cancel)return;
- let fields=extract(full);fields.raw=full;fields.source=`${f.name} (পৃষ্ঠা ${start}-${end})`;fillReview(fields);$('progress').textContent='পড়া শেষ। নিচের তথ্য যাচাই করে সংরক্ষণ করুন।';
- }catch(e){$('progress').textContent='সমস্যা: '+e.message}
-};
-$('cancelRead').onclick=()=>{cancel=true;$('progress').textContent='বাতিল করা হয়েছে।'};
-$('saveRecord').onclick=async()=>{
- let r={voter:$('rVoter').value.trim(),name:$('rName').value.trim(),father:$('rFather').value.trim(),mother:$('rMother').value.trim(),address:$('rAddress').value.trim(),source:$('rSource').value.trim(),created:new Date().toISOString()};
- if(!r.voter&&!r.name){alert('ভোটার নম্বর অথবা নাম অন্তত একটি দিন।');return}
- await saveEncrypted(r);await loadRecords();$('count').textContent='মোট সংরক্ষিত রেকর্ড: '+records.length;alert('রেকর্ড এনক্রিপ্ট করে সংরক্ষণ করা হয়েছে।');$('reviewArea').classList.add('hidden');
-};
-$('resetReview').onclick=()=>fillReview({source:currentPdfName});
-$('searchBtn').onclick=()=>{
- let q={voter:norm($('qVoter').value),name:norm($('qName').value),father:norm($('qFather').value),mother:norm($('qMother').value),address:norm($('qAddress').value)};
- let keys=Object.keys(q).filter(k=>q[k]);let hits=records.filter(r=>keys.length&&keys.every(k=>norm(r[k]).includes(q[k])));
- $('results').innerHTML='';$('count').textContent=`মোট রেকর্ড: ${records.length} • ফলাফল: ${hits.length}`;
- hits.forEach(r=>{let d=document.createElement('div');d.className='result';let title=document.createElement('strong');title.textContent=r.name||'নাম নেই';d.append(title);let g=document.createElement('div');g.className='record-grid';[['ভোটার নম্বর',r.voter],['পিতার নাম',r.father],['মাতার নাম',r.mother],['ঠিকানা',r.address],['উৎস',r.source]].forEach(([a,b])=>{let x=document.createElement('div');let s=document.createElement('span');s.textContent=a+': ';x.append(s,document.createTextNode(b||'—'));g.append(x)});d.append(g);$('results').append(d)});
-};
-$('clearSearch').onclick=()=>{['qVoter','qName','qFather','qMother','qAddress'].forEach(x=>$(x).value='');$('results').innerHTML='';$('count').textContent='মোট সংরক্ষিত রেকর্ড: '+records.length};
-$('exportBackup').onclick=async()=>{let all=await tx('readonly',s=>s.getAll());let payload={format:'VIS-ENC-1',created:new Date().toISOString(),records:all};let blob=new Blob([JSON.stringify(payload)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voter-information-encrypted.visbackup';a.click();URL.revokeObjectURL(a.href)};
-$('importBackup').onclick=()=>$('backupFile').click();
-$('backupFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let p=JSON.parse(await f.text());if(p.format!=='VIS-ENC-1'||!Array.isArray(p.records))throw Error('ভুল ব্যাকআপ ফাইল');if(!confirm('বর্তমান রেকর্ডের সঙ্গে ব্যাকআপের রেকর্ড যোগ হবে। চালিয়ে যাবেন?'))return;for(let item of p.records){let record=await unseal(item.blob,key);await saveEncrypted(record)}await loadRecords();$('count').textContent='মোট সংরক্ষিত রেকর্ড: '+records.length;alert('ব্যাকআপ পুনরুদ্ধার হয়েছে।')}catch(err){alert('ব্যাকআপ খোলা যায়নি: '+err.message)}};
-$('deleteAll').onclick=async()=>{if(!confirm('এই ডিভাইসের সব রেকর্ড স্থায়ীভাবে মুছবেন? আগে ব্যাকআপ নিন।'))return;await tx('readwrite',s=>s.clear());records=[];$('results').innerHTML='';$('count').textContent='মোট সংরক্ষিত রেকর্ড: 0';alert('রেকর্ড মুছে ফেলা হয়েছে।')};
-})();
-</script>
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline setup:', err));
-  });
+function copyText(s){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(()=>alert('কপি হয়েছে।')).catch(()=>fallbackCopy(s))}else fallbackCopy(s)}
+function fallbackCopy(s){let t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');alert('কপি হয়েছে।')}catch(e){alert('কপি করা যায়নি।')}t.remove()}
+function printOne(card){document.querySelectorAll('.print-target').forEach(x=>x.classList.remove('print-target'));card.classList.add('print-target');document.body.classList.add('print-one');window.print();document.body.classList.remove('print-one');card.classList.remove('print-target')}
+function search(){let q=norm($('query').value),field=$('searchField').value;if(!q){hits=[];render();$('resultCount').textContent='সার্চ করার জন্য কিছু লিখুন।';return}
+ hits=records.filter(r=>{if(field!=='all')return norm(r[field]).includes(q);return Object.values(r).some(v=>norm(typeof v==='object'?JSON.stringify(v):v).includes(q))});
+ render();
 }
+$('unlockBtn').onclick=async()=>{let pass=$('password').value;if(pass.length<8){$('lockMsg').textContent='কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
+ try{db=await openDB();let meta=JSON.parse(localStorage.getItem(META)||'null');
+ if(!meta){let salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pass,salt);let iv=crypto.getRandomValues(new Uint8Array(12));let verifier=await encrypt({check:'VIS-JSON-SEARCH'});localStorage.setItem(META,JSON.stringify({salt:b64(salt),verifier}));}
+ else{key=await derive(pass,unb64(meta.salt));let v=await decrypt(meta.verifier);if(v.check!=='VIS-JSON-SEARCH')throw Error('wrong')}
+ await loadRecords();$('lock').classList.add('hidden');$('app').classList.remove('hidden');$('importStatus').textContent=`সংরক্ষিত রেকর্ড: ${records.length.toLocaleString('bn-BD')}`;$('resultCount').textContent=records.length?'সার্চ করার জন্য লিখুন।':'প্রথমে JSON আপলোড করুন।';
+ }catch(e){key=null;$('lockMsg').textContent='পাসওয়ার্ড ভুল অথবা ডেটা পড়া যাচ্ছে না।'}}
+$('importJson').onclick=async()=>{let f=$('jsonFile').files[0];if(!f){alert('প্রথমে JSON ফাইল নির্বাচন করুন।');return}
+ try{let parsed=JSON.parse(await f.text());let arr=Array.isArray(parsed)?parsed:(Array.isArray(parsed.records)?parsed.records:(Array.isArray(parsed.data)?parsed.data:null));if(!arr)throw Error('JSON-এর ভেতরে রেকর্ডের Array পাওয়া যায়নি।');
+ if(!arr.length)throw Error('JSON ফাইলে কোনো রেকর্ড নেই।');
+ if(!confirm(`ফাইলে ${arr.length}টি রেকর্ড পাওয়া গেছে। আগের ডেটা মুছে এই JSON-এর রেকর্ড সংরক্ষণ করবেন?`))return;
+ $('importStatus').textContent='তথ্য এনক্রিপ্ট করে সংরক্ষণ হচ্ছে...';let encrypted=[];
+ for(let i=0;i<arr.length;i++){encrypted.push({blob:await encrypt(arr[i])});if(i%100===0)$('importStatus').textContent=`প্রসেস হচ্ছে: ${i.toLocaleString('bn-BD')} / ${arr.length.toLocaleString('bn-BD')}`;}
+ await clearRows();await addRows(encrypted);await loadRecords();hits=[];render();$('importStatus').textContent=`সফলভাবে ${records.length.toLocaleString('bn-BD')}টি রেকর্ড সংরক্ষিত হয়েছে। এখন সার্চ করুন।`;alert('JSON আপলোড সম্পন্ন হয়েছে।');
+ }catch(e){$('importStatus').textContent='সমস্যা: '+e.message;alert('JSON আপলোড হয়নি: '+e.message)}};
+$('searchBtn').onclick=search;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('clearBtn').onclick=()=>{$('query').value='';hits=[];render();$('resultCount').textContent='সার্চ করার জন্য লিখুন।'};
+$('copyAll').onclick=()=>{if(!hits.length){alert('কপি করার মতো ফলাফল নেই।');return}copyText(hits.map(recordText).join('\n\n--------------------\n\n'))};
+$('pdfAll').onclick=()=>{if(!hits.length){alert('PDF করার মতো ফলাফল নেই।');return}window.print()};
+$('backupJson').onclick=async()=>{let rows=await allRows();let blob=new Blob([JSON.stringify({format:'VIS-JSON-ENC-1',records:rows})],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voter-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('lockBtn').onclick=()=>{key=null;records=[];hits=[];$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('password').value=''};
+$('clearDataBtn').onclick=async()=>{if(!confirm('এই ডিভাইসের সব ভোটার ডেটা মুছে ফেলবেন? আগে ব্যাকআপ নিন।'))return;await clearRows();records=[];hits=[];render();$('importStatus').textContent='সব ডেটা মুছে ফেলা হয়েছে।'};
+if('serviceWorker'in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn))}
 </script>
 </body></html>

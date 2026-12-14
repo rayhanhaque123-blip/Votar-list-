@@ -1,27 +1,31 @@
-Voter Information System — Offline-ready package
-=================================================
+Voter Information System — JSON Search Offline
+===============================================
 
-অফলাইনে চলবে: পাসওয়ার্ড, এনক্রিপ্টেড IndexedDB-তে রেকর্ড সংরক্ষণ, সার্চ,
-যাচাই করে রেকর্ড সংরক্ষণ, এনক্রিপ্টেড ব্যাকআপ/রিস্টোর এবং টেক্সট PDF পড়া
-(প্রথমবার অনলাইনে PDF.js ক্যাশ হওয়ার পর)।
+ব্যবহার:
+1. ZIP Extract করে চারটি ফাইল (index.html, sw.js, manifest.webmanifest, icon.svg)
+   GitHub repository-র root-এ upload করুন।
+2. Settings > Pages > Deploy from a branch > main / root সেট করুন।
+3. HTTPS Pages URL Chrome-এ ইন্টারনেটসহ খুলুন। Service Worker cache হওয়ার জন্য
+   একবার পুরো লোড হতে দিন; পরে অফলাইনে চালু হবে।
+4. অ্যাপ খুলে প্রথমবার ৮+ অক্ষরের পাসওয়ার্ড বানান।
+5. JSON আপলোড অংশে voters_result.json নির্বাচন করে আপলোড করুন।
+6. সার্চ ফিল্ড বেছে লিখুন। প্রতিটি ফলাফলে কপি ও PDF বাটন পাবেন।
+7. PDF বাটনে Android Print dialog খুলবে; Save as PDF বেছে নিন।
+   সব ফলাফল PDF করতে "সব ফলাফল PDF" চাপুন।
+8. নিয়মিত "এনক্রিপ্টেড ব্যাকআপ" ডাউনলোড করে নিরাপদে রাখুন।
 
-সীমাবদ্ধতা: স্ক্যান করা ছবি-ভিত্তিক PDF-এর OCR এই সংস্করণে নেই।
-প্রথমবার GitHub Pages-এর HTTPS ঠিকানায় ইন্টারনেটসহ খুলতে হবে; Service Worker
-অ্যাপ ও PDF.js ক্যাশ করবে। তারপর একই Chrome-এ অফলাইনে ব্যবহার করা যাবে।
-Chrome-এর Site storage/Data মুছলে রেকর্ড হারাতে পারেন—নিয়মিত ব্যাকআপ নিন।
-ভোটার তথ্য, PDF ও ব্যাকআপ GitHub-এ আপলোড করবেন না।
+সমর্থিত JSON:
+- Root array: [ {...}, {...} ]
+- অথবা { "records": [ ... ] } / { "data": [ ... ] }
+- আপনার voters_result.json-এর ফিল্ডগুলো: serial_no, voter_no, name,
+  father_name, mother_name, occupation, birth_date, gender, ward_no,
+  postcode, post_office, address, area_code, upazila, file.
 
-GitHub Pages (Android):
-1. ZIP Extract করুন।
-2. index.html, sw.js, manifest.webmanifest, icon.svg repository-র root-এ দিন।
-3. Settings → Pages → Deploy from a branch → main / root → Save।
-4. HTTPS Pages URL Chrome-এ খুলে সম্পূর্ণ লোড হতে দিন।
-5. অনলাইনে থাকা অবস্থায় আরেকবার খুলুন; তারপর Add to Home screen / Install app দিন।
-6. Airplane mode চালু করে অ্যাপ খুলে পরীক্ষা করুন।
-
-পুরোনো file:// অ্যাপে ডেটা থাকলে আগে সেটি খুলে পাসওয়ার্ড দিন এবং Backup থেকে
-.encrypted .visbackup ফাইল নামান। নতুন HTTPS অ্যাপে একই পাসওয়ার্ড সেট করে
-Backup → Restore দিয়ে ফাইলটি আনুন।
-
-নিরাপত্তা: এটি ব্যক্তিগত ব্যবহারের প্রোটোটাইপ; স্বাধীন নিরাপত্তা অডিট হয়নি।
-পাসওয়ার্ড ভুলে গেলে ডেটা উদ্ধার করা যাবে না। ব্যাকআপ গোপন রাখুন।
+গুরুত্বপূর্ণ:
+- JSON ফাইলটি অ্যাপের মধ্যে লোকালি পড়া হয়; সার্ভারে পাঠানো হয় না।
+- রেকর্ড IndexedDB-তে পাসওয়ার্ড থেকে তৈরি AES-GCM key দিয়ে এনক্রিপ্ট করে রাখা হয়।
+- একই Chrome ও একই HTTPS সাইটে ডেটা থাকবে। অন্য ব্রাউজার/অন্য সাইটে নিজে থেকে যাবে না।
+- Chrome Site Data মুছবেন না; মুছে গেলে ডেটা হারাতে পারেন। ব্যাকআপ রাখুন।
+- GitHub-এ ভোটার JSON বা ব্যাকআপ ফাইল আপলোড করবেন না।
+- PDF তৈরিতে Chrome/Android-এর Print > Save as PDF ব্যবহৃত হয়।
+- এটি ব্যক্তিগত ব্যবহারের প্রোটোটাইপ; স্বাধীন নিরাপত্তা অডিট করা হয়নি।
