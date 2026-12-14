@@ -1,7 +1,6 @@
 {
   "name": "Voter Information System",
-  "short_name": "Voter System",
-  "description": "ব্যক্তিগত অফলাইন ভোটার তথ্য ব্যবস্থাপনা",
+  "short_name": "Voter Search",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
