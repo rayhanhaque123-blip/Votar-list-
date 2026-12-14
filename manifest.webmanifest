@@ -1,17 +1,19 @@
 {
   "name": "Voter Information System",
-  "short_name": "Voter Search",
-  "start_url": "./index.html",
+  "short_name": "Voter Info",
+  "description": "ব্যক্তিগত ডিভাইসে অফলাইন ভোটার তথ্য অনুসন্ধান",
+  "lang": "bn",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6fa",
-  "theme_color": "#123b66",
+  "background_color": "#f4f7f6",
+  "theme_color": "#123b35",
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
